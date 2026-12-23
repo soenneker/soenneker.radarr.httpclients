@@ -8,6 +8,7 @@ using Soenneker.Dtos.HttpClientOptions;
 using Soenneker.Extensions.Configuration;
 using Soenneker.Radarr.HttpClients.Abstract;
 using Soenneker.Utils.HttpClientCache.Abstract;
+using Soenneker.Utils.HttpClientCache;
 
 namespace Soenneker.Radarr.HttpClients;
 
@@ -16,7 +17,7 @@ public sealed class RadarrOpenApiHttpClient : IRadarrOpenApiHttpClient
 {
     private readonly IHttpClientCache _httpClientCache;
     private readonly IConfiguration _config;
-    private readonly string _cacheKey = CreateCacheKey();
+    private readonly string _cacheKey = HttpClientCacheKey.Create();
 
     private static readonly Uri _prodBaseAddress = new("http://localhost:7878");
 
@@ -45,13 +46,6 @@ public sealed class RadarrOpenApiHttpClient : IRadarrOpenApiHttpClient
                 }
             };
         }, cancellationToken);
-    }
-
-    private static string CreateCacheKey()
-    {
-        Span<byte> bytes = stackalloc byte[16];
-        Guid.NewGuid().TryWriteBytes(bytes);
-        return System.Buffers.Text.Base64Url.EncodeToString(bytes);
     }
 
     public void Dispose()
